@@ -1,0 +1,215 @@
+@using System.Data
+@{
+    ViewData["Title"] = "Saha Blokları, Rıhtımlar, Vinçler & Personel";
+    var rihtimlar = (DataTable)ViewBag.Rihtimlar;
+    var bloklar = (DataTable)ViewBag.Bloklar;
+    var vincler = (DataTable)ViewBag.Vincler;
+    var personeller = (DataTable)ViewBag.Personeller;
+}
+
+<div class="row g-3">
+    <!-- RIHTIMLAR -->
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="panel-card-header">Rıhtımlar (@rihtimlar.Rows.Count Kayıt)</div>
+            <div class="panel-card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Rıhtım</th>
+                            <th>Uzunluk</th>
+                            <th>Durum</th>
+                            <th>Bakım / Durum Değiştir</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow r in rihtimlar.Rows)
+                        {
+                            var durum = r["Durum"].ToString();
+                            var renk = durum == "Müsait" ? "bg-success" : (durum == "Dolu" ? "bg-warning text-dark" : "bg-danger");
+                            <tr>
+                                <td class="fw-semibold">@r["RihtimAdi"]</td>
+                                <td>@r["UzunlukMetre"] m</td>
+                                <td><span class="badge @renk">@durum</span></td>
+                                <td>
+                                    @if (durum != "Dolu")
+                                    {
+                                        <form asp-action="RihtimDurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="rihtimId" value="@r["RihtimID"]" />
+                                            <input type="hidden" name="durum" value="@(durum == "Müsait" ? "Bakımda" : "Müsait")" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm py-0">
+                                                @(durum == "Müsait" ? "Bakıma Al" : "Müsait Yap")
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">Gemi yanaşmış durumda</small>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAHA BLOKLARI -->
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Saha Blokları (<code>dbo.fn_BlokDolulukYuzdesi</code>)</span>
+            </div>
+            <div class="panel-card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kod</th>
+                            <th>Blok Tipi</th>
+                            <th>Kapasite</th>
+                            <th>Dolu</th>
+                            <th>Doluluk (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow b in bloklar.Rows)
+                        {
+                            <tr>
+                                <td class="fw-bold">@b["BlokKodu"]</td>
+                                <td>@b["BlokTipi"]</td>
+                                <td>@b["Kapasite"]</td>
+                                <td>@b["DoluKapasite"]</td>
+                                <td>%@b["FonksiyonYuzde"]</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- VINCLER -->
+    <div class="col-lg-5">
+        <div class="panel-card">
+            <div class="panel-card-header">Vinçler ve Yeni Vinç Ekleme</div>
+            <div class="panel-card-body">
+                <form asp-action="VincEkle" method="post" class="row g-2 mb-3">
+                    <div class="col-4">
+                        <input type="text" name="vincAdi" class="form-control form-control-sm" placeholder="STS-06" required maxlength="20" />
+                    </div>
+                    <div class="col-4">
+                        <select name="vincTipi" class="form-select form-select-sm">
+                            <option value="STS">STS</option>
+                            <option value="RTG">RTG</option>
+                            <option value="Reach Stacker">Reach Stacker</option>
+                        </select>
+                    </div>
+                    <div class="col-4 d-flex gap-1">
+                        <input type="hidden" name="durum" value="Aktif" />
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Vinç Ekle</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Vinç</th>
+                                <th>Tip</th>
+                                <th>Durum Güncelle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow v in vincler.Rows)
+                            {
+                                var vDurum = v["Durum"].ToString();
+                                <tr>
+                                    <td class="fw-semibold">@v["VincAdi"]</td>
+                                    <td>@v["VincTipi"]</td>
+                                    <td>
+                                        <form asp-action="VincDurumGuncelle" method="post" class="d-flex gap-1">
+                                            <input type="hidden" name="vincId" value="@v["VincID"]" />
+                                            <select name="durum" class="form-select form-select-sm py-0" onchange="this.form.submit()">
+                                                <option value="Aktif" selected="@(vDurum == "Aktif")">Aktif</option>
+                                                <option value="Bakımda" selected="@(vDurum == "Bakımda")">Bakımda</option>
+                                                <option value="Arızalı" selected="@(vDurum == "Arızalı")">Arızalı</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERSONELLER -->
+    <div class="col-lg-7">
+        <div class="panel-card">
+            <div class="panel-card-header">Personeller (@personeller.Rows.Count Kişi)</div>
+            <div class="panel-card-body">
+                <form asp-action="PersonelEkle" method="post" class="row g-2 mb-3">
+                    <div class="col-md-3">
+                        <input type="text" name="ad" class="form-control form-control-sm" placeholder="Ad" required />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="soyad" class="form-control form-control-sm" placeholder="Soyad" required />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="tcNo" class="form-control form-control-sm" placeholder="TC No (11 hane)" minlength="11" maxlength="11" required />
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="telefon" class="form-control form-control-sm" placeholder="0532..." maxlength="15" />
+                    </div>
+                    <div class="col-md-5">
+                        <select name="gorev" class="form-select form-select-sm">
+                            <option value="Vinç Operatörü">Vinç Operatörü</option>
+                            <option value="Saha Sorumlusu">Saha Sorumlusu</option>
+                            <option value="Vardiya Amiri">Vardiya Amiri</option>
+                            <option value="Liman Memuru">Liman Memuru</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="vardiya" class="form-select form-select-sm">
+                            <option value="Sabah">Sabah</option>
+                            <option value="Akşam">Akşam</option>
+                            <option value="Gece">Gece</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Personel Ekle</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <th>TC No</th>
+                                <th>Görev</th>
+                                <th>Vardiya</th>
+                                <th>Telefon</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow p in personeller.Rows)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@p["Ad"] @p["Soyad"]</td>
+                                    <td><code>@p["TCNo"]</code></td>
+                                    <td>@p["Gorev"]</td>
+                                    <td><span class="badge bg-light text-dark border">@p["Vardiya"]</span></td>
+                                    <td>@p["Telefon"]</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

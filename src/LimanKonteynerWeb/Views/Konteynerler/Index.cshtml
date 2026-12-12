@@ -1,0 +1,122 @@
+@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Konteynerler Yönetimi";
+    var firmalar = (DataTable)ViewBag.Firmalar;
+}
+
+<div class="row g-3">
+    <div class="col-lg-3">
+        <div class="panel-card">
+            <div class="panel-card-header">Yeni Konteyner Kaydı</div>
+            <div class="panel-card-body">
+                <form asp-action="Ekle" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Konteyner No (11 Karakter)</label>
+                        <input type="text" name="konteynerNo" class="form-control form-control-sm" minlength="11" maxlength="11" required placeholder="MSKU9000011" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Tip (<code>CK_Konteyner_Tip</code>)</label>
+                        <select name="tip" class="form-select form-select-sm">
+                            <option value="20ft">20ft</option>
+                            <option value="40ft">40ft</option>
+                            <option value="40ft HC">40ft HC</option>
+                            <option value="Reefer">Reefer (Soğutmalı)</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Ağırlık (kg, maks 32500)</label>
+                        <input type="number" step="0.01" min="100" max="32500" name="agirlik" class="form-control form-control-sm" value="18500" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Sahibi Olan Firma</label>
+                        <select name="firmaId" class="form-select form-select-sm" required>
+                            @foreach (DataRow f in firmalar.Rows)
+                            {
+                                <option value="@f["FirmaID"]">@f["FirmaAdi"]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Konteyner Ekle (Gemide)</button>
+                </form>
+                <hr />
+                <a asp-action="Gecmis" class="btn btn-outline-dark btn-sm w-100">
+                    Konteyner Geçmişi Sorgula (SP)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="panel-card">
+            <div class="panel-card-header flex-wrap gap-2">
+                <span>Konteyner Listesi (@Model.Rows.Count Kayıt)</span>
+                <form method="get" class="d-flex gap-2">
+                    <input type="text" name="ara" value="@ViewBag.Arama" class="form-control form-control-sm" placeholder="Konteyner no veya firma..." />
+                    <select name="durum" class="form-select form-select-sm">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="Sahada" selected="@(ViewBag.SeciliDurum == "Sahada")">Sahada</option>
+                        <option value="Gemide" selected="@(ViewBag.SeciliDurum == "Gemide")">Gemide</option>
+                        <option value="Çıkış Yaptı" selected="@(ViewBag.SeciliDurum == "Çıkış Yaptı")">Çıkış Yaptı</option>
+                    </select>
+                    <select name="tip" class="form-select form-select-sm">
+                        <option value="">Tüm Tipler</option>
+                        <option value="20ft" selected="@(ViewBag.SeciliTip == "20ft")">20ft</option>
+                        <option value="40ft" selected="@(ViewBag.SeciliTip == "40ft")">40ft</option>
+                        <option value="40ft HC" selected="@(ViewBag.SeciliTip == "40ft HC")">40ft HC</option>
+                        <option value="Reefer" selected="@(ViewBag.SeciliTip == "Reefer")">Reefer</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-secondary">Filtrele</button>
+                </form>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive" style="max-height: 560px; overflow-y: auto;">
+                    <table class="table table-hover table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Konteyner No</th>
+                                <th>Tip</th>
+                                <th>Ağırlık (kg)</th>
+                                <th>Firma</th>
+                                <th>Durum</th>
+                                <th>Blok</th>
+                                <th>Bekleme (<code>fn</code>)</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in Model.Rows)
+                            {
+                                var durum = row["Durum"].ToString();
+                                var badge = durum == "Sahada" ? "bg-primary" : (durum == "Gemide" ? "bg-warning text-dark" : "bg-secondary");
+                                var kno = row["KonteynerNo"].ToString()?.Trim();
+                                <tr>
+                                    <td>@row["KonteynerID"]</td>
+                                    <td><code>@kno</code></td>
+                                    <td>@row["Tip"]</td>
+                                    <td>@string.Format("{0:N0}", row["Agirlik"])</td>
+                                    <td>@row["FirmaAdi"]</td>
+                                    <td><span class="badge @badge">@durum</span></td>
+                                    <td>@(row["BlokKodu"] == DBNull.Value ? "-" : row["BlokKodu"])</td>
+                                    <td>
+                                        @(row["BeklemeGunu"] == DBNull.Value ? "-" : row["BeklemeGunu"] + " gün")
+                                    </td>
+                                    <td class="d-flex gap-1">
+                                        <a asp-action="Gecmis" asp-route-no="@kno" class="btn btn-outline-primary btn-sm py-0">
+                                            Geçmiş (@row["HareketSayisi"])
+                                        </a>
+                                        <form asp-action="Sil" method="post" onsubmit="return confirm('Konteyneri silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="konteynerId" value="@row["KonteynerID"]" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

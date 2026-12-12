@@ -1,0 +1,97 @@
+@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Gemiler Yönetimi";
+    var firmalar = (DataTable)ViewBag.ArmatorFirmalar;
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="panel-card">
+            <div class="panel-card-header">Yeni Gemi Kaydı</div>
+            <div class="panel-card-body">
+                <form asp-action="Ekle" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Gemi Adı</label>
+                        <input type="text" name="gemiAdi" class="form-control form-control-sm" required maxlength="100" placeholder="Örn: MSC Türkiye" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">IMO Numarası (7 Hane, <code>UNIQUE</code>)</label>
+                        <input type="text" name="imoNo" class="form-control form-control-sm" required minlength="7" maxlength="7" placeholder="9876543" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Bayrak Ülke</label>
+                        <input type="text" name="bayrak" class="form-control form-control-sm" maxlength="50" placeholder="Panama" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Kapasite (TEU, <code>&gt; 0</code>)</label>
+                        <input type="number" name="kapasiteTeu" class="form-control form-control-sm" required min="1" value="15000" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Armatör Firma</label>
+                        <select name="firmaId" class="form-select form-select-sm" required>
+                            @foreach (DataRow f in firmalar.Rows)
+                            {
+                                <option value="@f["FirmaID"]">@f["FirmaAdi"]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Gemiyi Ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Kayıtlı Gemiler (@Model.Rows.Count Gemi)</span>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Gemi Adı</th>
+                                <th>IMO No</th>
+                                <th>Bayrak</th>
+                                <th>Kapasite</th>
+                                <th>Armatör</th>
+                                <th>Sefer / Durum</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in Model.Rows)
+                            {
+                                var limanda = Convert.ToInt32(row["LimandaMi"]) == 1;
+                                <tr>
+                                    <td>@row["GemiID"]</td>
+                                    <td class="fw-semibold">@row["GemiAdi"]</td>
+                                    <td><code>@row["IMONo"]</code></td>
+                                    <td>@row["Bayrak"]</td>
+                                    <td>@string.Format("{0:N0}", row["KapasiteTEU"]) TEU</td>
+                                    <td>@row["FirmaAdi"]</td>
+                                    <td>
+                                        <span class="me-1">@row["SeferSayisi"] sefer</span>
+                                        @if (limanda)
+                                        {
+                                            <span class="badge bg-success">Limanda</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-action="Sil" method="post" onsubmit="return confirm('Gemiyi silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="gemiId" value="@row["GemiID"]" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

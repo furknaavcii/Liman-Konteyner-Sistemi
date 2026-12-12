@@ -1,18 +1,32 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using LimanKonteynerWeb.Data;
 using LimanKonteynerWeb.Models;
 
 namespace LimanKonteynerWeb.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly DbHelper _db;
+
+    public HomeController(DbHelper db)
     {
-        return View();
+        _db = db;
     }
 
-    public IActionResult Privacy()
+    public IActionResult Index()
     {
+        // Ust ozet kartlari
+        ViewBag.SahadakiKonteyner = Convert.ToInt32(_db.TekDegerGetir("SELECT COUNT(*) FROM vw_SahadakiKonteynerler"));
+        ViewBag.AktifGemi = Convert.ToInt32(_db.TekDegerGetir("SELECT COUNT(*) FROM vw_AktifGemiOperasyonlari"));
+        ViewBag.MusaitRihtim = Convert.ToInt32(_db.TekDegerGetir("SELECT COUNT(*) FROM Rihtimlar WHERE Durum = N'Müsait'"));
+        ViewBag.ToplamHareket = Convert.ToInt32(_db.TekDegerGetir("SELECT COUNT(*) FROM Konteyner_Hareketleri"));
+
+        // View'lardan canli tablolar
+        ViewBag.AktifOperasyonlar = _db.SorguCalistir("SELECT * FROM vw_AktifGemiOperasyonlari ORDER BY YanasmaZamani DESC");
+        ViewBag.BlokDoluluk = _db.SorguCalistir("SELECT * FROM vw_BlokDoluluk ORDER BY BlokKodu");
+        ViewBag.SonHareketler = _db.SorguCalistir("SELECT TOP 10 * FROM vw_HareketDetay ORDER BY IslemTarihi DESC, HareketID DESC");
+
         return View();
     }
 

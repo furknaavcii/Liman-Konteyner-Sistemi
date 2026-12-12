@@ -1,8 +1,141 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using System.Data
+@{
+    ViewData["Title"] = "Özet Panel (Dashboard)";
+    var aktifOps = (DataTable)ViewBag.AktifOperasyonlar;
+    var bloklar = (DataTable)ViewBag.BlokDoluluk;
+    var sonHareketler = (DataTable)ViewBag.SonHareketler;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Sahadaki Konteyner (vw_SahadakiKonteynerler)</div>
+            <div class="stat-value text-primary">@ViewBag.SahadakiKonteyner</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Limandaki Aktif Gemi</div>
+            <div class="stat-value text-success">@ViewBag.AktifGemi</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Müsait Rıhtım Sayısı</div>
+            <div class="stat-value text-info">@ViewBag.MusaitRihtim</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-label">Toplam Konteyner Hareketi</div>
+            <div class="stat-value">@ViewBag.ToplamHareket</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Şu Anda Limanda Bulunan Gemiler (<code>vw_AktifGemiOperasyonlari</code>)</span>
+                <a asp-controller="GemiOperasyonlari" asp-action="Index" class="btn btn-sm btn-outline-primary">Operasyon Yönetimi</a>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Op. No</th>
+                                <th>Gemi Adı</th>
+                                <th>Armatör</th>
+                                <th>Rıhtım</th>
+                                <th>Yanaşma Zamanı</th>
+                                <th>Süre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in aktifOps.Rows)
+                            {
+                                <tr>
+                                    <td>#@row["OperasyonID"]</td>
+                                    <td class="fw-semibold">@row["GemiAdi"] <small class="text-muted">(@row["IMONo"])</small></td>
+                                    <td>@row["Armator"]</td>
+                                    <td><span class="badge bg-warning text-dark">@row["RihtimAdi"]</span></td>
+                                    <td>@Convert.ToDateTime(row["YanasmaZamani"]).ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@row["LimandaGecenSaat"] saat</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Son 10 Konteyner Hareketi (<code>vw_HareketDetay</code>)</span>
+                <a asp-controller="KonteynerOperasyonlari" asp-action="Index" class="btn btn-sm btn-outline-secondary">Yeni Hareket</a>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Konteyner</th>
+                                <th>İşlem</th>
+                                <th>Blok</th>
+                                <th>Vinç</th>
+                                <th>Personel</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in sonHareketler.Rows)
+                            {
+                                <tr>
+                                    <td>@Convert.ToDateTime(row["IslemTarihi"]).ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>
+                                        <a asp-controller="Konteynerler" asp-action="Gecmis" asp-route-no="@row["KonteynerNo"].ToString()?.Trim()" class="fw-semibold text-decoration-none">
+                                            @row["KonteynerNo"]
+                                        </a>
+                                    </td>
+                                    <td><span class="badge bg-secondary">@row["IslemTuru"]</span></td>
+                                    <td>@(row["BlokKodu"] == DBNull.Value ? "-" : row["BlokKodu"])</td>
+                                    <td>@row["VincAdi"]</td>
+                                    <td>@row["Personel"]</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Saha Blokları Doluluk Durumu (<code>vw_BlokDoluluk</code>)</span>
+            </div>
+            <div class="panel-card-body">
+                @foreach (DataRow row in bloklar.Rows)
+                {
+                    var yuzde = Convert.ToDecimal(row["DolulukYuzdesi"]);
+                    var barRenk = yuzde >= 75 ? "bg-danger" : (yuzde >= 40 ? "bg-warning" : "bg-primary");
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>
+                                <strong>@row["BlokKodu"]</strong>
+                                <span class="text-muted">(@row["BlokTipi"])</span>
+                            </span>
+                            <span>@row["DoluKapasite"] / @row["Kapasite"] (<strong>%@yuzde</strong>)</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar @barRenk" role="progressbar" style="width: @(yuzde.ToString(System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
 </div>

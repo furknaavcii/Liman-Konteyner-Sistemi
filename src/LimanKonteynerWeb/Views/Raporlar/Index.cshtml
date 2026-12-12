@@ -1,0 +1,191 @@
+@using System.Data
+@{
+    ViewData["Title"] = "Raporlar, İstatistikler & Trigger Denetim Logları";
+    var firmalar = (DataTable)ViewBag.Firmalar;
+    var firmaKont = (DataTable)ViewBag.FirmaKonteynerleri;
+    var personelPerf = (DataTable)ViewBag.PersonelPerformans;
+    var vincKullanim = (DataTable)ViewBag.VincKullanim;
+    var tipIstat = (DataTable)ViewBag.TipIstatistik;
+    var silmeLog = (DataTable)ViewBag.SilmeLoglari;
+}
+
+<div class="row g-3">
+    <!-- TABLO DEGERLI FONKSIYON -->
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Firma Konteynerleri (<code>dbo.fn_FirmaKonteynerleri</code>)</span>
+                <form method="get" class="d-flex gap-1">
+                    <select name="firmaId" class="form-select form-select-sm" onchange="this.form.submit()">
+                        @foreach (DataRow f in firmalar.Rows)
+                        {
+                            var fid = Convert.ToInt32(f["FirmaID"]);
+                            <option value="@fid" selected="@(fid == (int)ViewBag.SeciliFirmaId)">@f["FirmaAdi"]</option>
+                        }
+                    </select>
+                </form>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive" style="max-height: 260px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Konteyner No</th>
+                                <th>Tip</th>
+                                <th>Ağırlık (kg)</th>
+                                <th>Durum</th>
+                                <th>Blok</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow k in firmaKont.Rows)
+                            {
+                                <tr>
+                                    <td><code>@k["KonteynerNo"]</code></td>
+                                    <td>@k["Tip"]</td>
+                                    <td>@string.Format("{0:N0}", k["Agirlik"])</td>
+                                    <td>@k["Durum"]</td>
+                                    <td>@(k["BlokKodu"] == DBNull.Value ? "-" : k["BlokKodu"])</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TIP ISTATISTIKLERI -->
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="panel-card-header">Konteyner Tiplerine Göre Ağırlık Analizi (<code>GROUP BY</code>)</div>
+            <div class="panel-card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Konteyner Tipi</th>
+                            <th>Adet</th>
+                            <th>Ortalama Ağırlık (kg)</th>
+                            <th>En Ağır (kg)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow t in tipIstat.Rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@t["Tip"]</td>
+                                <td>@t["Adet"]</td>
+                                <td>@string.Format("{0:N2}", t["OrtalamaAgirlik"])</td>
+                                <td>@string.Format("{0:N2}", t["EnAgir"])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TRIGGER DENETIM VE KORUMA TESTI -->
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Silinen Konteyner Logları (<code>trg_Konteyner_SilmeLog</code>)</span>
+                <form asp-action="HareketSilmeTesti" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm py-0">
+                        trg_Hareket_Koruma Test Et
+                    </button>
+                </form>
+            </div>
+            <div class="panel-card-body p-0">
+                @if (silmeLog.Rows.Count == 0)
+                {
+                    <div class="p-3 small text-muted">
+                        Henüz silinen konteyner yok. <strong>Konteynerler</strong> ekranından yeni bir konteyner ekleyip sildiğinizde <code>trg_Konteyner_SilmeLog</code> trigger'ı kaydı buraya otomatik yazar.
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Log ID</th>
+                                <th>Konteyner No</th>
+                                <th>Silinme Tarihi</th>
+                                <th>SQL Kullanıcısı</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow l in silmeLog.Rows)
+                            {
+                                <tr>
+                                    <td>#@l["LogID"]</td>
+                                    <td><code>@l["KonteynerNo"]</code></td>
+                                    <td>@Convert.ToDateTime(l["SilinmeTarihi"]).ToString("dd.MM.yyyy HH:mm:ss")</td>
+                                    <td>@l["Kullanici"]</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- PERSONEL PERFORMANS -->
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="panel-card-header">Personel İşlem Sayıları (İlk 12)</div>
+            <div class="panel-card-body p-0">
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Personel</th>
+                            <th>Görev</th>
+                            <th>Vardiya</th>
+                            <th>İşlem Sayısı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow p in personelPerf.Rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p["Personel"]</td>
+                                <td>@p["Gorev"]</td>
+                                <td>@p["Vardiya"]</td>
+                                <td><strong>@p["IslemSayisi"]</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- VINC KULLANIM -->
+    <div class="col-lg-6">
+        <div class="panel-card">
+            <div class="panel-card-header">Vinç Kullanım İstatistikleri</div>
+            <div class="panel-card-body p-0">
+                <table class="table table-sm table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Vinç Adı</th>
+                            <th>Tipi</th>
+                            <th>Durum</th>
+                            <th>Toplam Hareket</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow v in vincKullanim.Rows)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@v["VincAdi"]</td>
+                                <td>@v["VincTipi"]</td>
+                                <td>@v["Durum"]</td>
+                                <td><strong>@v["KullanimSayisi"]</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

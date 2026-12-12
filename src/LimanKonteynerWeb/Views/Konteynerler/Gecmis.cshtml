@@ -1,0 +1,95 @@
+@using System.Data
+@model DataTable?
+@{
+    ViewData["Title"] = "Konteyner Hareket Geçmişi (sp_KonteynerGecmisi)";
+    var bilgiDt = ViewBag.KonteynerBilgi as DataTable;
+}
+
+<div class="panel-card">
+    <div class="panel-card-header">
+        <span>Konteyner Geçmişi Sorgulama (<code>EXEC sp_KonteynerGecmisi</code>)</span>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Konteyner Listesine Dön</a>
+    </div>
+    <div class="panel-card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Konteyner Numarası (Örn: <code>MSCU2000014</code>)</label>
+                <input type="text" name="no" value="@ViewBag.KonteynerNo" class="form-control form-control-sm" placeholder="MSCU2000014" required maxlength="11" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Geçmişi Getir</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (bilgiDt != null && bilgiDt.Rows.Count > 0)
+{
+    var k = bilgiDt.Rows[0];
+    <div class="panel-card">
+        <div class="panel-card-header">Konteyner Güncel Bilgisi</div>
+        <div class="panel-card-body">
+            <div class="row">
+                <div class="col-md-2"><strong>No:</strong> <code>@k["KonteynerNo"]</code></div>
+                <div class="col-md-2"><strong>Tip:</strong> @k["Tip"]</div>
+                <div class="col-md-2"><strong>Ağırlık:</strong> @string.Format("{0:N0}", k["Agirlik"]) kg</div>
+                <div class="col-md-2"><strong>Firma:</strong> @k["FirmaAdi"]</div>
+                <div class="col-md-2"><strong>Durum:</strong> <span class="badge bg-primary">@k["Durum"]</span></div>
+                <div class="col-md-2"><strong>Blok:</strong> @(k["BlokKodu"] == DBNull.Value ? "-" : k["BlokKodu"])</div>
+            </div>
+        </div>
+    </div>
+}
+else if (!string.IsNullOrEmpty(ViewBag.KonteynerNo as string))
+{
+    <div class="alert alert-warning">
+        <code>@ViewBag.KonteynerNo</code> numaralı bir konteyner bulunamadı.
+    </div>
+}
+
+@if (Model != null)
+{
+    <div class="panel-card">
+        <div class="panel-card-header">
+            <span>Hareket Kayıtları (@Model.Rows.Count İşlem)</span>
+        </div>
+        <div class="panel-card-body p-0">
+            @if (Model.Rows.Count == 0)
+            {
+                <div class="p-3 text-muted">Bu konteynere ait henüz bir hareket kaydı bulunmuyor.</div>
+            }
+            else
+            {
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>İşlem Tarihi</th>
+                            <th>İşlem Türü</th>
+                            <th>Gemi Adı</th>
+                            <th>Hedef Blok</th>
+                            <th>Kullanılan Vinç</th>
+                            <th>Sorumlu Personel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ var sira = 1; }
+                        @foreach (DataRow row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@sira</td>
+                                <td>@Convert.ToDateTime(row["IslemTarihi"]).ToString("dd.MM.yyyy HH:mm")</td>
+                                <td><span class="badge bg-dark">@row["IslemTuru"]</span></td>
+                                <td>@(row["GemiAdi"] == DBNull.Value ? "-" : row["GemiAdi"])</td>
+                                <td>@(row["BlokKodu"] == DBNull.Value ? "-" : row["BlokKodu"])</td>
+                                <td>@row["VincAdi"]</td>
+                                <td>@row["Personel"]</td>
+                            </tr>
+                            sira++;
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

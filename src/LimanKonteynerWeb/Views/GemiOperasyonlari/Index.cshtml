@@ -1,0 +1,121 @@
+@using System.Data
+@{
+    ViewData["Title"] = "Gemi Yanaşma ve Ayrılış Operasyonları";
+    var gemiler = (DataTable)ViewBag.Gemiler;
+    var rihtimlar = (DataTable)ViewBag.Rihtimlar;
+    var aktifOps = (DataTable)ViewBag.AktifOperasyonlar;
+    var gecmisOps = (DataTable)ViewBag.GecmisOperasyonlar;
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Gemi Yanaştır (<code>sp_GemiYanastir</code>)</span>
+            </div>
+            <div class="panel-card-body">
+                <form asp-action="Yanastir" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Gemi Seçin</label>
+                        <select name="gemiId" class="form-select form-select-sm" required>
+                            @foreach (DataRow g in gemiler.Rows)
+                            {
+                                <option value="@g["GemiID"]">@g["GemiAdi"] (@g["Konum"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Rıhtım Seçin</label>
+                        <select name="rihtimId" class="form-select form-select-sm" required>
+                            @foreach (DataRow r in rihtimlar.Rows)
+                            {
+                                <option value="@r["RihtimID"]">@r["RihtimAdi"] - @r["Durum"] (@r["UzunlukMetre"]m)</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Rıhtıma Yanaştır</button>
+                </form>
+                <div class="mt-3 small text-muted">
+                    <strong>Not:</strong> Dolu/bakımdaki bir rıhtım veya zaten limanda olan bir gemi seçildiğinde SQL Server <code>sp_GemiYanastir</code> ve <code>trg_Operasyon_RihtimDurum</code> kural hatası döndürür.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Aktif Gemi Operasyonları (@aktifOps.Rows.Count Gemi Limanda)</span>
+            </div>
+            <div class="panel-card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Op. ID</th>
+                            <th>Gemi</th>
+                            <th>Armatör</th>
+                            <th>Rıhtım</th>
+                            <th>Yanaşma</th>
+                            <th>Süre</th>
+                            <th>Ayrılış (<code>sp_GemiAyrilis</code>)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (DataRow row in aktifOps.Rows)
+                        {
+                            <tr>
+                                <td>#@row["OperasyonID"]</td>
+                                <td class="fw-semibold">@row["GemiAdi"]</td>
+                                <td>@row["Armator"]</td>
+                                <td><span class="badge bg-warning text-dark">@row["RihtimAdi"]</span></td>
+                                <td>@Convert.ToDateTime(row["YanasmaZamani"]).ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@row["LimandaGecenSaat"] saat</td>
+                                <td>
+                                    <form asp-action="Ayrilis" method="post" onsubmit="return confirm('Geminin limandan ayrılışını onaylıyor musunuz?');">
+                                        <input type="hidden" name="operasyonId" value="@row["OperasyonID"]" />
+                                        <button type="submit" class="btn btn-success btn-sm">Ayrılış Ver</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-card-header">Tamamlanan Geçmiş Operasyonlar (@gecmisOps.Rows.Count Sefer)</div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Op. ID</th>
+                                <th>Gemi</th>
+                                <th>Rıhtım</th>
+                                <th>Yanaşma</th>
+                                <th>Ayrılış</th>
+                                <th>Süre</th>
+                                <th>Tahliye / Yükleme</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in gecmisOps.Rows)
+                            {
+                                <tr>
+                                    <td>#@row["OperasyonID"]</td>
+                                    <td class="fw-semibold">@row["GemiAdi"]</td>
+                                    <td>@row["RihtimAdi"]</td>
+                                    <td>@Convert.ToDateTime(row["YanasmaZamani"]).ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@Convert.ToDateTime(row["AyrilisZamani"]).ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@row["SureSaat"] saat</td>
+                                    <td>@row["TahliyeSayisi"] indirme / @row["YuklemeSayisi"] yükleme</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

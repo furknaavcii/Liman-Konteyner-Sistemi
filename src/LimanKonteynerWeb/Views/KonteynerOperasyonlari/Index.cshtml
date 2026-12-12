@@ -1,0 +1,242 @@
+@using System.Data
+@{
+    ViewData["Title"] = "Konteyner Operasyonları (Tahliye / Yükleme / Transfer / Çıkış)";
+    var gemidekiler = (DataTable)ViewBag.GemidekiKonteynerler;
+    var sahadakiler = (DataTable)ViewBag.SahadakiKonteynerler;
+    var aktifOps = (DataTable)ViewBag.AktifOperasyonlar;
+    var bloklar = (DataTable)ViewBag.Bloklar;
+    var vincler = (DataTable)ViewBag.Vincler;
+    var personeller = (DataTable)ViewBag.Personeller;
+    var sonIslemler = (DataTable)ViewBag.SonIslemler;
+}
+
+<div class="row g-3 mb-2">
+    <!-- 1. TAHLIYE -->
+    <div class="col-md-6 col-xl-3">
+        <div class="panel-card h-100">
+            <div class="panel-card-header bg-light">1. Gemiden Tahliye (<code>sp_KonteynerTahliye</code>)</div>
+            <div class="panel-card-body">
+                <form asp-action="Tahliye" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Gemideki Konteyner</label>
+                        <select name="konteynerId" class="form-select form-select-sm" required>
+                            @foreach (DataRow k in gemidekiler.Rows)
+                            {
+                                <option value="@k["KonteynerID"]">@k["KonteynerNo"] (@k["Tip"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Aktif Gemi Operasyonu</label>
+                        <select name="operasyonId" class="form-select form-select-sm" required>
+                            @foreach (DataRow o in aktifOps.Rows)
+                            {
+                                <option value="@o["OperasyonID"]">#@o["OperasyonID"] - @o["GemiAdi"] (@o["RihtimAdi"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Hedef Saha Bloğu</label>
+                        <select name="blokId" class="form-select form-select-sm" required>
+                            @foreach (DataRow b in bloklar.Rows)
+                            {
+                                <option value="@b["BlokID"]">@b["BlokKodu"] - @b["BlokTipi"] (@b["DoluKapasite"]/@b["Kapasite"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Vinç (STS Zorunlu)</label>
+                        <select name="vincId" class="form-select form-select-sm" required>
+                            @foreach (DataRow v in vincler.Rows)
+                            {
+                                <option value="@v["VincID"]">@v["VincAdi"] (@v["VincTipi"] - @v["Durum"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Operatör / Personel</label>
+                        <select name="personelId" class="form-select form-select-sm" required>
+                            @foreach (DataRow p in personeller.Rows)
+                            {
+                                <option value="@p["PersonelID"]">@p["AdSoyad"] (@p["Gorev"])</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Sahaya Tahliye Et</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. YUKLEME -->
+    <div class="col-md-6 col-xl-3">
+        <div class="panel-card h-100">
+            <div class="panel-card-header bg-light">2. Gemiye Yükleme (<code>sp_KonteynerYukleme</code>)</div>
+            <div class="panel-card-body">
+                <form asp-action="Yukleme" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Sahadaki Konteyner</label>
+                        <select name="konteynerId" class="form-select form-select-sm" required>
+                            @foreach (DataRow k in sahadakiler.Rows)
+                            {
+                                <option value="@k["KonteynerID"]">@k["KonteynerNo"] [@k["BlokKodu"]]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Aktif Gemi Operasyonu</label>
+                        <select name="operasyonId" class="form-select form-select-sm" required>
+                            @foreach (DataRow o in aktifOps.Rows)
+                            {
+                                <option value="@o["OperasyonID"]">#@o["OperasyonID"] - @o["GemiAdi"]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Vinç (STS Zorunlu)</label>
+                        <select name="vincId" class="form-select form-select-sm" required>
+                            @foreach (DataRow v in vincler.Rows)
+                            {
+                                <option value="@v["VincID"]">@v["VincAdi"] (@v["VincTipi"] - @v["Durum"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Operatör / Personel</label>
+                        <select name="personelId" class="form-select form-select-sm" required>
+                            @foreach (DataRow p in personeller.Rows)
+                            {
+                                <option value="@p["PersonelID"]">@p["AdSoyad"]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm w-100">Gemiye Yükle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. TRANSFER -->
+    <div class="col-md-6 col-xl-3">
+        <div class="panel-card h-100">
+            <div class="panel-card-header bg-light">3. Saha İçi Transfer (<code>sp_KonteynerTransfer</code>)</div>
+            <div class="panel-card-body">
+                <form asp-action="Transfer" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Sahadaki Konteyner</label>
+                        <select name="konteynerId" class="form-select form-select-sm" required>
+                            @foreach (DataRow k in sahadakiler.Rows)
+                            {
+                                <option value="@k["KonteynerID"]">@k["KonteynerNo"] [@k["BlokKodu"]]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Yeni Hedef Blok</label>
+                        <select name="yeniBlokId" class="form-select form-select-sm" required>
+                            @foreach (DataRow b in bloklar.Rows)
+                            {
+                                <option value="@b["BlokID"]">@b["BlokKodu"] - @b["BlokTipi"] (@b["DoluKapasite"]/@b["Kapasite"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Vinç (RTG Zorunlu)</label>
+                        <select name="vincId" class="form-select form-select-sm" required>
+                            @foreach (DataRow v in vincler.Rows)
+                            {
+                                <option value="@v["VincID"]" selected="@(v["VincTipi"].ToString() == "RTG" && v["Durum"].ToString() == "Aktif")">@v["VincAdi"] (@v["VincTipi"] - @v["Durum"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Operatör / Personel</label>
+                        <select name="personelId" class="form-select form-select-sm" required>
+                            @foreach (DataRow p in personeller.Rows)
+                            {
+                                <option value="@p["PersonelID"]">@p["AdSoyad"]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm w-100">Bloğa Transfer Et</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. KARA YOLU CIKISI -->
+    <div class="col-md-6 col-xl-3">
+        <div class="panel-card h-100">
+            <div class="panel-card-header bg-light">4. Liman Çıkışı (<code>sp_KonteynerCikis</code>)</div>
+            <div class="panel-card-body">
+                <form asp-action="Cikis" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Sahadaki Konteyner</label>
+                        <select name="konteynerId" class="form-select form-select-sm" required>
+                            @foreach (DataRow k in sahadakiler.Rows)
+                            {
+                                <option value="@k["KonteynerID"]">@k["KonteynerNo"] [@k["BlokKodu"]]</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Kapı / Saha Vinci</label>
+                        <select name="vincId" class="form-select form-select-sm" required>
+                            @foreach (DataRow v in vincler.Rows)
+                            {
+                                <option value="@v["VincID"]" selected="@(v["VincTipi"].ToString() == "Reach Stacker")">@v["VincAdi"] (@v["VincTipi"] - @v["Durum"])</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Sorumlu Personel</label>
+                        <select name="personelId" class="form-select form-select-sm" required>
+                            @foreach (DataRow p in personeller.Rows)
+                            {
+                                <option value="@p["PersonelID"]">@p["AdSoyad"]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-sm w-100">Çıkış İşlemini Onayla</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel-card mt-3">
+    <div class="panel-card-header">Son Gerçekleşen 15 Operasyon Kaydı (<code>vw_HareketDetay</code>)</div>
+    <div class="panel-card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tarih</th>
+                        <th>Konteyner</th>
+                        <th>İşlem Türü</th>
+                        <th>Gemi</th>
+                        <th>Blok</th>
+                        <th>Vinç</th>
+                        <th>Personel</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (DataRow row in sonIslemler.Rows)
+                    {
+                        <tr>
+                            <td>#@row["HareketID"]</td>
+                            <td>@Convert.ToDateTime(row["IslemTarihi"]).ToString("dd.MM.yyyy HH:mm")</td>
+                            <td><code>@row["KonteynerNo"]</code></td>
+                            <td><span class="badge bg-secondary">@row["IslemTuru"]</span></td>
+                            <td>@(row["GemiAdi"] == DBNull.Value ? "-" : row["GemiAdi"])</td>
+                            <td>@(row["BlokKodu"] == DBNull.Value ? "-" : row["BlokKodu"])</td>
+                            <td>@row["VincAdi"]</td>
+                            <td>@row["Personel"]</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

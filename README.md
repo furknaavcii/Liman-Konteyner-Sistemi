@@ -1,6 +1,6 @@
 # Liman Konteyner Operasyon Sistemi
 
-**Canlı Web Uygulaması (7/24 Demo):** http://limankonteynersistemi.runasp.net
+**Canlı Web Uygulaması (7/24 Demo):** https://limankonteynersistemi.runasp.net
 
 Veritabanı Yönetimi dersi projesi. Limandaki gemi yanaşma/ayrılma işlemlerini, konteynerlerin tahliye, yükleme, saha içi transfer ve çıkış hareketlerini, saha bloklarının doluluğunu, vinçleri ve personeli yöneten **SQL Server** veritabanı ve **ASP.NET Core MVC (ADO.NET)** web yönetim panelidir.
 

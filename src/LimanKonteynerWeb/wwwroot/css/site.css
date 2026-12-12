@@ -27,8 +27,11 @@ body {
 }
 
 .sidebar-brand {
-    padding: 1.25rem 1.25rem;
+    padding: 1.15rem 1.25rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .sidebar-brand h5 {
@@ -41,6 +44,17 @@ body {
 .sidebar-brand small {
     color: #94a3b8;
     font-size: 0.78rem;
+}
+
+.mobile-menu-btn {
+    display: none;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    border-radius: 0.4rem;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.9rem;
+    font-weight: 600;
 }
 
 .sidebar-nav {
@@ -90,6 +104,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .content-container {
@@ -133,6 +149,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .panel-card-body {
@@ -145,6 +163,7 @@ body {
     letter-spacing: 0.03em;
     color: #475569;
     background-color: #f8fafc;
+    white-space: nowrap;
 }
 
 .table td {
@@ -158,4 +177,45 @@ body {
     color: #64748b;
     border-top: 1px solid #e2e8f0;
     background: #ffffff;
+}
+
+/* Mobil ve Tablet Gorunumu */
+@media (max-width: 991.98px) {
+    .app-wrapper {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .mobile-menu-btn {
+        display: inline-block;
+    }
+
+    .sidebar-nav {
+        display: none;
+        padding-bottom: 0.85rem;
+    }
+
+    .sidebar-nav.open {
+        display: block;
+    }
+
+    .topbar {
+        padding: 0.75rem 1rem;
+    }
+
+    .content-container {
+        padding: 1rem;
+    }
+
+    .panel-card-header,
+    .panel-card-body {
+        padding: 0.85rem 1rem;
+    }
+
+    .footer-bar {
+        padding: 0.75rem 1rem;
+    }
 }

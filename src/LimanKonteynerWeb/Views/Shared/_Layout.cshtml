@@ -14,10 +14,15 @@
     <div class="app-wrapper">
         <aside class="sidebar">
             <div class="sidebar-brand">
-                <h5>Liman Operasyon</h5>
-                <small>Konteyner Yönetim Sistemi</small>
+                <div>
+                    <h5>Liman Operasyon</h5>
+                    <small>Konteyner Yönetim Sistemi</small>
+                </div>
+                <button type="button" class="mobile-menu-btn" onclick="document.getElementById('sidebarMenu').classList.toggle('open')">
+                    &#9776; Menü
+                </button>
             </div>
-            <ul class="sidebar-nav">
+            <ul id="sidebarMenu" class="sidebar-nav">
                 <li class="sidebar-section">Genel Bakış</li>
                 <li>
                     <a asp-controller="Home" asp-action="Index" class="@(currentController == "Home" ? "active" : "")">

@@ -1,0 +1,105 @@
+@using System.Data
+@model DataTable
+@{
+    ViewData["Title"] = "Firmalar Yönetimi";
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="panel-card">
+            <div class="panel-card-header">Yeni Firma Ekle</div>
+            <div class="panel-card-body">
+                <form asp-action="Ekle" method="post">
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Firma Adı</label>
+                        <input type="text" name="firmaAdi" class="form-control form-control-sm" required maxlength="100" placeholder="Örn: Arkas Denizcilik" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Firma Türü (<code>CK_Firmalar_Tur</code>)</label>
+                        <select name="firmaTuru" class="form-select form-select-sm" required>
+                            <option value="Armatör">Armatör</option>
+                            <option value="Lojistik">Lojistik</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Vergi No (10 Hane, <code>UNIQUE</code>)</label>
+                        <input type="text" name="vergiNo" class="form-control form-control-sm" required minlength="10" maxlength="10" placeholder="1000000099" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-semibold">Telefon</label>
+                        <input type="text" name="telefon" class="form-control form-control-sm" maxlength="15" placeholder="02123000099" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Ülke</label>
+                        <input type="text" name="ulke" class="form-control form-control-sm" maxlength="50" value="Türkiye" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Firmayı Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="panel-card">
+            <div class="panel-card-header">
+                <span>Kayıtlı Firmalar ve Konteyner Özeti (<code>vw_FirmaKonteynerOzet</code>)</span>
+                <form method="get" class="d-flex gap-2">
+                    <select name="tur" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">Tüm Türler</option>
+                        <option value="Armatör" selected="@(ViewBag.SeciliTur == "Armatör")">Armatör</option>
+                        <option value="Lojistik" selected="@(ViewBag.SeciliTur == "Lojistik")">Lojistik</option>
+                    </select>
+                </form>
+            </div>
+            <div class="panel-card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Firma Adı</th>
+                                <th>Tür</th>
+                                <th>Vergi No</th>
+                                <th>Ülke / Telefon</th>
+                                <th>Konteyner (Sahada/Toplam)</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (DataRow row in Model.Rows)
+                            {
+                                <tr>
+                                    <td>@row["FirmaID"]</td>
+                                    <td class="fw-semibold">@row["FirmaAdi"]</td>
+                                    <td>
+                                        <span class="badge @(row["FirmaTuru"].ToString() == "Armatör" ? "bg-primary" : "bg-info text-dark")">
+                                            @row["FirmaTuru"]
+                                        </span>
+                                    </td>
+                                    <td><code>@row["VergiNo"]</code></td>
+                                    <td>
+                                        <form asp-action="Guncelle" method="post" class="d-flex gap-1">
+                                            <input type="hidden" name="firmaId" value="@row["FirmaID"]" />
+                                            <input type="text" name="ulke" value="@row["Ulke"]" class="form-control form-control-sm" style="width:90px" />
+                                            <input type="text" name="telefon" value="@row["Telefon"]" class="form-control form-control-sm" style="width:115px" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm">Güncelle</button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <strong>@row["Sahada"]</strong> / @row["ToplamKonteyner"]
+                                    </td>
+                                    <td>
+                                        <form asp-action="Sil" method="post" onsubmit="return confirm('Firmayı silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="firmaId" value="@row["FirmaID"]" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

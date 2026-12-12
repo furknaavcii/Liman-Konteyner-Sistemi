@@ -1,50 +1,110 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - LimanKonteynerWeb</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Liman Konteyner Operasyon Sistemi</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/LimanKonteynerWeb.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">LimanKonteynerWeb</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+    <div class="app-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h5>Liman Operasyon</h5>
+                <small>Konteyner Yönetim Sistemi</small>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+            <ul class="sidebar-nav">
+                <li class="sidebar-section">Genel Bakış</li>
+                <li>
+                    <a asp-controller="Home" asp-action="Index" class="@(currentController == "Home" ? "active" : "")">
+                        Özet Panel (Dashboard)
+                    </a>
+                </li>
+
+                <li class="sidebar-section">Kayıt Yönetimi (CRUD)</li>
+                <li>
+                    <a asp-controller="Firmalar" asp-action="Index" class="@(currentController == "Firmalar" ? "active" : "")">
+                        Firmalar
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Gemiler" asp-action="Index" class="@(currentController == "Gemiler" ? "active" : "")">
+                        Gemiler
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Tanimlar" asp-action="Index" class="@(currentController == "Tanimlar" ? "active" : "")">
+                        Saha, Rıhtım, Vinç & Personel
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Konteynerler" asp-action="Index" class="@(currentController == "Konteynerler" ? "active" : "")">
+                        Konteynerler & Geçmiş
+                    </a>
+                </li>
+
+                <li class="sidebar-section">Operasyonlar (SP & Trigger)</li>
+                <li>
+                    <a asp-controller="GemiOperasyonlari" asp-action="Index" class="@(currentController == "GemiOperasyonlari" ? "active" : "")">
+                        Gemi Yanaşma / Ayrılış
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="KonteynerOperasyonlari" asp-action="Index" class="@(currentController == "KonteynerOperasyonlari" ? "active" : "")">
+                        Tahliye / Yükleme / Transfer
+                    </a>
+                </li>
+
+                <li class="sidebar-section">Analiz & Denetim</li>
+                <li>
+                    <a asp-controller="Raporlar" asp-action="Index" class="@(currentController == "Raporlar" ? "active" : "")">
+                        Raporlar & Silme Logları
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div>
+                    <strong class="fs-5">@ViewData["Title"]</strong>
+                </div>
+                <div class="text-muted small">
+                    SQL Server: <code>LimanKonteynerDB</code>
+                </div>
+            </header>
+
+            <main class="content-container">
+                @if (TempData["Basari"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <strong>Başarılı:</strong> @TempData["Basari"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+                @if (TempData["Hata"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <strong>Veritabanı Kural / Hata Uyarısı:</strong> @TempData["Hata"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="footer-bar">
+                Liman Konteyner Operasyon Sistemi &mdash; Veritabanı Yönetimi Dersi Projesi
+            </footer>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - LimanKonteynerWeb - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
